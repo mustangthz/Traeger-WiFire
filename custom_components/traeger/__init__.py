@@ -27,7 +27,7 @@ PLATFORMS: Final[list[Platform]] = [
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Traeger from a config entry."""
-    _LOGGER.debug("Starting Traeger setup for entry: {entry.entry_id}")
+    _LOGGER.debug(f"Starting Traeger setup for entry: {entry.entry_id}")
 
     # Create client (your original sequence)
     session = async_get_clientsession(hass)
@@ -86,19 +86,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Unload a config entry."""
-    _LOGGER.debug("Unloading Traeger integration for entry: {entry.entry_id}")
+    _LOGGER.debug(f"Unloading Traeger integration for entry: {entry.entry_id}")
     unload_ok = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unload_ok:
         data = hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
         client = data and data.get("client")
         if client and hasattr(client, "kill"):
             await client.kill()
-    _LOGGER.debug("Unloaded Traeger integration for entry: {entry.entry_id}, unload_ok={unload_ok}")
+    _LOGGER.debug(f"Unloaded Traeger integration for entry: {entry.entry_id}, unload_ok={unload_ok}")
     return unload_ok
 
 
 async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """Reload config entry."""
-    _LOGGER.debug("Reloading Traeger integration for entry: {entry.entry_id}")
+    _LOGGER.debug(f"Reloading Traeger integration for entry: {entry.entry_id}")
     await async_unload_entry(hass, entry)
     await async_setup_entry(hass, entry)
