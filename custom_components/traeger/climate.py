@@ -15,6 +15,8 @@ from homeassistant.util import slugify
 
 from .const import (
     DOMAIN,
+    GRILL_MAX_TEMP_C,
+    GRILL_MAX_TEMP_F,
     #    GRILL_MODE_IDLE,
     #    GRILL_MODE_SLEEPING,
     #    GRILL_MODE_SHUTDOWN,
@@ -93,7 +95,7 @@ class TraegerGrill(ClimateEntity, TraegerBaseEntity):
         self._attr_unique_id = f"{grill_id}_climate"
         self.entity_id = f"climate.{slugify(grill_id)}_climate"
         self._attr_entity_registry_visible_default = True
-        _LOGGER.debug(f"Initialized climate {self.entity_id} for grill {grill_id}")
+        _LOGGER.debug("Initialized climate %s for grill %s", self.entity_id, grill_id)
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -167,10 +169,10 @@ class TraegerGrill(ClimateEntity, TraegerBaseEntity):
         units = self.native_temperature_unit
         limits = self.grill_limits or {}
         if not limits:
-            return GRILL_MIN_TEMP_C if units == UnitOfTemperature.CELSIUS else GRILL_MIN_TEMP_F
+            return GRILL_MAX_TEMP_C if units == UnitOfTemperature.CELSIUS else GRILL_MAX_TEMP_F
         return limits.get(
             "max_grill_temp",
-            GRILL_MIN_TEMP_C if units == UnitOfTemperature.CELSIUS else GRILL_MIN_TEMP_F,
+            GRILL_MAX_TEMP_C if units == UnitOfTemperature.CELSIUS else GRILL_MAX_TEMP_F,
         )
 
     @property
@@ -184,7 +186,7 @@ class TraegerGrill(ClimateEntity, TraegerBaseEntity):
         else:
             await self.client.shutdown_grill(self.grill_id)
         if hasattr(self.client, "trigger_mqtt_refresh"):
-            _LOGGER.debug(f"Requesting MQTT poke after hvac_mode change for {self.entity_id}")
+            _LOGGER.debug("Requesting MQTT poke after hvac_mode change for %s", self.entity_id)
             await self.client.trigger_mqtt_refresh(self.grill_id)
         self.async_schedule_update_ha_state()
 
@@ -193,7 +195,7 @@ class TraegerGrill(ClimateEntity, TraegerBaseEntity):
         if temperature is not None:
             await self.client.set_temperature(self.grill_id, int(temperature))
             if hasattr(self.client, "trigger_mqtt_refresh"):
-                _LOGGER.debug(f"Requesting MQTT poke after target temp change for {self.entity_id}")
+                _LOGGER.debug("Requesting MQTT poke after target temp change for %s", self.entity_id)
                 await self.client.trigger_mqtt_refresh(self.grill_id)
             self.async_schedule_update_ha_state()
 
@@ -212,7 +214,7 @@ class TraegerGrillProbe(ClimateEntity, TraegerBaseEntity):
         self._attr_unique_id = f"{grill_id}_probe_{channel}"
         self.entity_id = f"climate.{slugify(grill_id)}_probe_{slugify(channel)}"
         self._attr_entity_registry_visible_default = True
-        _LOGGER.debug(f"Initialized probe {self.entity_id} for grill {grill_id}")
+        _LOGGER.debug("Initialized probe %s for grill %s", self.entity_id, grill_id)
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
